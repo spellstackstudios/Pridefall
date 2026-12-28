@@ -1,0 +1,24 @@
+# Builds Maistro-Setup.exe and publishes it. Every installed control panel then offers the update.
+# To release: git tag v1.0.1 && git push origin v1.0.1
+name: Release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build
+        shell: cmd
+        env:
+          MAISTRO_VERSION: ${{ github.ref_name }}
+          MAISTRO_REPOSITORY: ${{ github.repository }}
+        run: Installer\Build.cmd
+      - name: Publish
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create $env:GITHUB_REF_NAME "Installer/Maistro-Setup.exe" --title "Maistro $env:GITHUB_REF_NAME" --generate-notes
